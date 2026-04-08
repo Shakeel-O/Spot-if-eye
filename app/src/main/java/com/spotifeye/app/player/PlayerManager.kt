@@ -5,14 +5,19 @@ import android.media.MediaPlayer
 import android.util.Log
 import com.spotifeye.app.BuildConfig
 import com.spotifeye.app.data.api.SpotifyApi
+import com.spotifeye.app.data.model.PlaybackState
 import com.spotifeye.app.data.model.SpotifyTrack
+import com.spotify.protocol.types.PlayerState
 import com.spotify.android.appremote.api.ConnectionParams
 import com.spotify.android.appremote.api.Connector
 import com.spotify.android.appremote.api.SpotifyAppRemote
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import javax.inject.Inject
@@ -47,7 +52,20 @@ class PlayerManager @Inject constructor(
     private val _state = MutableStateFlow(PlayerUiState())
     val state: StateFlow<PlayerUiState> = _state.asStateFlow()
 
+    /** Emitted when the currently playing track finishes naturally (not via skip). */
+    private val _trackEnded = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val trackEnded: SharedFlow<Unit> = _trackEnded.asSharedFlow()
+
     private var sdkConnected = false
+
+    // End-of-track detection state. We track what we last asked the remote
+    // playback (SDK or Web API) to play, and whether the remote has caught
+    // up. Once it has, an end is detected when either the remote moves off
+    // that track OR the position pegs at the end while paused.
+    private var requestedTrackUri: String? = null
+    private var requestedTrackId: String? = null
+    private var remoteInSync = false
+    private var alreadyEndedForRequestedTrack = false
 
     fun connectSpotify() {
         val params = ConnectionParams.Builder(BuildConfig.SPOTIFY_CLIENT_ID)
@@ -74,6 +92,7 @@ class PlayerManager @Inject constructor(
 
     private fun subscribeToPlayerState() {
         spotifyAppRemote?.playerApi?.subscribeToPlayerState()?.setEventCallback { playerState ->
+            checkSdkEnd(playerState)
             _state.update {
                 it.copy(
                     isPlaying = !playerState.isPaused,
@@ -94,11 +113,105 @@ class PlayerManager @Inject constructor(
             )
         }
 
+        // Reset end-of-track tracking — we're starting a fresh request and
+        // need to wait for the remote player to catch up before we can
+        // detect the next end.
+        requestedTrackUri = track.uri
+        requestedTrackId = track.id
+        remoteInSync = false
+        alreadyEndedForRequestedTrack = false
+        Log.d(TAG, "play(): track=${track.name}, uri=${track.uri}")
+
         if (sdkConnected) {
             playWithSdk(track)
         } else {
             scope.launch { playWithWebApiOrFallback(track) }
         }
+    }
+
+    private fun checkSdkEnd(playerState: PlayerState) {
+        val expected = requestedTrackUri ?: return
+        val sdkUri = playerState.track?.uri
+
+        if (!remoteInSync) {
+            if (sdkUri == expected) {
+                remoteInSync = true
+                Log.d(TAG, "SDK in sync with $expected")
+            }
+            return
+        }
+        if (alreadyEndedForRequestedTrack) return
+
+        val track = playerState.track
+        val uriChanged = sdkUri == null || sdkUri != expected
+        // Spotify often just pauses at the end without changing the track —
+        // detect that by position pegging at duration while paused.
+        val positionAtEnd = track != null && playerState.isPaused &&
+            playerState.playbackPosition > 1000 &&
+            playerState.playbackPosition >= track.duration - 1500
+        if (uriChanged || positionAtEnd) {
+            emitTrackEnded("sdk uriChanged=$uriChanged positionAtEnd=$positionAtEnd")
+        }
+    }
+
+    private fun checkWebApiEnd(state: PlaybackState) {
+        val expected = requestedTrackId ?: return
+        val itemId = state.item?.id
+
+        if (!remoteInSync) {
+            if (itemId == expected) {
+                remoteInSync = true
+                Log.d(TAG, "Web API in sync with $expected")
+            }
+            return
+        }
+        if (alreadyEndedForRequestedTrack) return
+
+        val itemDur = state.item?.durationMs ?: 0L
+        val pos = state.progressMs ?: 0L
+        val idChanged = itemId == null || itemId != expected
+        val positionAtEnd = state.isPlaying == false && itemDur > 0 &&
+            pos > 1000 && pos >= itemDur - 1500
+        if (idChanged || positionAtEnd) {
+            emitTrackEnded("webapi idChanged=$idChanged positionAtEnd=$positionAtEnd")
+        }
+    }
+
+    private fun emitTrackEnded(reason: String) {
+        Log.d(TAG, "trackEnded: $reason")
+        alreadyEndedForRequestedTrack = true
+        requestedTrackUri = null
+        requestedTrackId = null
+        remoteInSync = false
+        _trackEnded.tryEmit(Unit)
+    }
+
+    /**
+     * Unconditionally pause the current playback regardless of what state we
+     * think we're in. Used by the sleep timer where we want pause-on-fire to
+     * work even if our local state has gone stale.
+     */
+    fun forcePause() {
+        val mode = _state.value.playbackMode
+        Log.d(TAG, "forcePause(): mode=$mode")
+        when (mode) {
+            PlaybackMode.SPOTIFY_SDK -> {
+                spotifyAppRemote?.playerApi?.pause()
+            }
+            PlaybackMode.WEB_API -> {
+                scope.launch {
+                    runCatching { spotifyApi.pausePlayback() }
+                        .onFailure { Log.w(TAG, "forcePause web api: ${it.message}") }
+                }
+            }
+            PlaybackMode.PREVIEW -> {
+                mediaPlayer?.let { mp ->
+                    try { if (mp.isPlaying) mp.pause() } catch (_: IllegalStateException) {}
+                }
+            }
+            PlaybackMode.UNAVAILABLE -> {}
+        }
+        _state.update { it.copy(isPlaying = false) }
     }
 
     private fun playWithSdk(track: SpotifyTrack) {
@@ -152,6 +265,7 @@ class PlayerManager @Inject constructor(
             setOnCompletionListener {
                 _state.update { it.copy(isPlaying = false, positionMs = 0) }
                 stopPositionTracking()
+                emitTrackEnded("preview onCompletion")
             }
             setOnErrorListener { _, what, extra ->
                 Log.w(TAG, "MediaPlayer error: what=$what extra=$extra")
@@ -251,6 +365,7 @@ class PlayerManager @Inject constructor(
         positionJob = scope.launch {
             while (isActive) {
                 spotifyAppRemote?.playerApi?.playerState?.setResultCallback { playerState ->
+                    checkSdkEnd(playerState)
                     _state.update {
                         it.copy(
                             positionMs = playerState.playbackPosition,
@@ -271,6 +386,7 @@ class PlayerManager @Inject constructor(
                     val response = spotifyApi.getCurrentPlayback()
                     if (response.isSuccessful) {
                         response.body()?.let { state ->
+                            checkWebApiEnd(state)
                             _state.update {
                                 it.copy(
                                     positionMs = state.progressMs ?: it.positionMs,

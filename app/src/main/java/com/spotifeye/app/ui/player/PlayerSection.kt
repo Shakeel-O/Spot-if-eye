@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import coil.compose.AsyncImage
 import com.spotifeye.app.data.model.SpotifyTrack
 import com.spotifeye.app.player.PlaybackMode
@@ -38,6 +39,9 @@ fun PlayerSection(
     onSkipNext: () -> Unit,
     onSkipPrevious: () -> Unit,
     onVolumeChange: (Float) -> Unit,
+    sleepTimerEndTimeMs: Long?,
+    onSetSleepTimer: (Long) -> Unit,
+    onCancelSleepTimer: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -254,7 +258,121 @@ fun PlayerSection(
                 )
             }
 
-            Spacer(modifier = Modifier.weight(1f))
+            // Sleep timer (right side, mirrors the volume slider on the left)
+            Box(
+                modifier = Modifier.weight(1f),
+                contentAlignment = Alignment.CenterEnd
+            ) {
+                SleepTimerControl(
+                    endTimeMs = sleepTimerEndTimeMs,
+                    onSetTimer = onSetSleepTimer,
+                    onCancelTimer = onCancelSleepTimer
+                )
+            }
         }
     }
+}
+
+@Composable
+private fun SleepTimerControl(
+    endTimeMs: Long?,
+    onSetTimer: (Long) -> Unit,
+    onCancelTimer: () -> Unit
+) {
+    var showDialog by remember { mutableStateOf(false) }
+
+    // Tick every second so the countdown updates while a timer is active.
+    var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(endTimeMs) {
+        if (endTimeMs == null) return@LaunchedEffect
+        while (true) {
+            nowMs = System.currentTimeMillis()
+            if (nowMs >= endTimeMs) break
+            delay(1000)
+        }
+    }
+
+    val remainingMs = endTimeMs?.let { (it - nowMs).coerceAtLeast(0L) }
+
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        IconButton(onClick = { showDialog = true }) {
+            Icon(
+                Icons.Default.Bedtime,
+                contentDescription = "Sleep timer",
+                tint = if (remainingMs != null && remainingMs > 0) SpotifyGreen else TextSecondary,
+                modifier = Modifier.size(22.dp)
+            )
+        }
+        if (remainingMs != null && remainingMs > 0) {
+            Text(
+                text = formatCountdown(remainingMs),
+                color = SpotifyGreen,
+                style = MaterialTheme.typography.labelSmall
+            )
+        }
+    }
+
+    if (showDialog) {
+        SleepTimerDialog(
+            isActive = remainingMs != null && remainingMs > 0,
+            onPick = { minutes ->
+                onSetTimer(minutes * 60_000L)
+                showDialog = false
+            },
+            onCancelTimer = {
+                onCancelTimer()
+                showDialog = false
+            },
+            onDismiss = { showDialog = false }
+        )
+    }
+}
+
+@Composable
+private fun SleepTimerDialog(
+    isActive: Boolean,
+    onPick: (Int) -> Unit,
+    onCancelTimer: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Sleep timer", color = TextPrimary) },
+        text = {
+            Column {
+                listOf(5, 15, 30, 45, 60).forEach { minutes ->
+                    TextButton(
+                        onClick = { onPick(minutes) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = if (minutes == 60) "1 hour" else "$minutes minutes",
+                            color = TextPrimary,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            if (isActive) {
+                TextButton(onClick = onCancelTimer) {
+                    Text("Cancel timer", color = SpotifyGreen)
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Close", color = TextSecondary)
+            }
+        },
+        containerColor = SurfaceElevated
+    )
+}
+
+private fun formatCountdown(ms: Long): String {
+    val totalSeconds = ms / 1000
+    val minutes = totalSeconds / 60
+    val seconds = totalSeconds % 60
+    return "$minutes:${seconds.toString().padStart(2, '0')}"
 }

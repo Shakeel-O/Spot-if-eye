@@ -25,9 +25,11 @@ fun MainScreen(
     val searchResults by viewModel.searchResults.collectAsStateWithLifecycle()
     val isSearching by viewModel.isSearching.collectAsStateWithLifecycle()
     val noResultsQuery by viewModel.noResultsQuery.collectAsStateWithLifecycle()
+    val recentlyPlayed by viewModel.recentlyPlayed.collectAsStateWithLifecycle()
     val playerState by viewModel.playerState.collectAsStateWithLifecycle()
     val lyricsState by viewModel.lyricsState.collectAsStateWithLifecycle()
     val volume by viewModel.volume.collectAsStateWithLifecycle()
+    val sleepTimerEndTimeMs by viewModel.sleepTimerEndTimeMs.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
         viewModel.connectPlayer()
@@ -44,7 +46,8 @@ fun MainScreen(
             isSearching = isSearching,
             selectedTrackId = playerState.currentTrack?.id,
             noResultsQuery = noResultsQuery,
-            onTrackClick = viewModel::onTrackSelected,
+            recentlyPlayed = recentlyPlayed,
+            onTrackClick = { track, source -> viewModel.onTrackSelected(track, source) },
             playerState = playerState,
             lyricsState = lyricsState,
             volume = volume,
@@ -52,7 +55,10 @@ fun MainScreen(
             onSeek = viewModel::seekTo,
             onSkipNext = viewModel::skipNext,
             onSkipPrevious = viewModel::skipPrevious,
-            onVolumeChange = viewModel::onVolumeChange
+            onVolumeChange = viewModel::onVolumeChange,
+            sleepTimerEndTimeMs = sleepTimerEndTimeMs,
+            onSetSleepTimer = viewModel::setSleepTimer,
+            onCancelSleepTimer = viewModel::cancelSleepTimer
         )
     } else {
         CompactLayout(
@@ -62,7 +68,8 @@ fun MainScreen(
             isSearching = isSearching,
             selectedTrackId = playerState.currentTrack?.id,
             noResultsQuery = noResultsQuery,
-            onTrackClick = viewModel::onTrackSelected,
+            recentlyPlayed = recentlyPlayed,
+            onTrackClick = { track, source -> viewModel.onTrackSelected(track, source) },
             playerState = playerState,
             lyricsState = lyricsState,
             volume = volume,
@@ -70,7 +77,10 @@ fun MainScreen(
             onSeek = viewModel::seekTo,
             onSkipNext = viewModel::skipNext,
             onSkipPrevious = viewModel::skipPrevious,
-            onVolumeChange = viewModel::onVolumeChange
+            onVolumeChange = viewModel::onVolumeChange,
+            sleepTimerEndTimeMs = sleepTimerEndTimeMs,
+            onSetSleepTimer = viewModel::setSleepTimer,
+            onCancelSleepTimer = viewModel::cancelSleepTimer
         )
     }
 }
@@ -83,7 +93,8 @@ private fun CompactLayout(
     isSearching: Boolean,
     selectedTrackId: String?,
     noResultsQuery: String?,
-    onTrackClick: (SpotifyTrack) -> Unit,
+    recentlyPlayed: List<SpotifyTrack>,
+    onTrackClick: (SpotifyTrack, List<SpotifyTrack>) -> Unit,
     playerState: PlayerUiState,
     lyricsState: LyricsState,
     volume: Float,
@@ -91,7 +102,10 @@ private fun CompactLayout(
     onSeek: (Long) -> Unit,
     onSkipNext: () -> Unit,
     onSkipPrevious: () -> Unit,
-    onVolumeChange: (Float) -> Unit
+    onVolumeChange: (Float) -> Unit,
+    sleepTimerEndTimeMs: Long?,
+    onSetSleepTimer: (Long) -> Unit,
+    onCancelSleepTimer: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -106,6 +120,7 @@ private fun CompactLayout(
             isLoading = isSearching,
             selectedTrackId = selectedTrackId,
             noResultsQuery = noResultsQuery,
+            recentlyPlayed = recentlyPlayed,
             onTrackClick = onTrackClick,
             modifier = Modifier
                 .fillMaxWidth()
@@ -132,6 +147,9 @@ private fun CompactLayout(
                 onSkipNext = onSkipNext,
                 onSkipPrevious = onSkipPrevious,
                 onVolumeChange = onVolumeChange,
+                sleepTimerEndTimeMs = sleepTimerEndTimeMs,
+                onSetSleepTimer = onSetSleepTimer,
+                onCancelSleepTimer = onCancelSleepTimer,
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -160,7 +178,8 @@ private fun WideLayout(
     isSearching: Boolean,
     selectedTrackId: String?,
     noResultsQuery: String?,
-    onTrackClick: (SpotifyTrack) -> Unit,
+    recentlyPlayed: List<SpotifyTrack>,
+    onTrackClick: (SpotifyTrack, List<SpotifyTrack>) -> Unit,
     playerState: PlayerUiState,
     lyricsState: LyricsState,
     volume: Float,
@@ -168,7 +187,10 @@ private fun WideLayout(
     onSeek: (Long) -> Unit,
     onSkipNext: () -> Unit,
     onSkipPrevious: () -> Unit,
-    onVolumeChange: (Float) -> Unit
+    onVolumeChange: (Float) -> Unit,
+    sleepTimerEndTimeMs: Long?,
+    onSetSleepTimer: (Long) -> Unit,
+    onCancelSleepTimer: () -> Unit
 ) {
     Row(
         modifier = Modifier
@@ -183,6 +205,7 @@ private fun WideLayout(
             isLoading = isSearching,
             selectedTrackId = selectedTrackId,
             noResultsQuery = noResultsQuery,
+            recentlyPlayed = recentlyPlayed,
             onTrackClick = onTrackClick,
             modifier = Modifier
                 .fillMaxHeight()
@@ -215,6 +238,9 @@ private fun WideLayout(
                 onSkipNext = onSkipNext,
                 onSkipPrevious = onSkipPrevious,
                 onVolumeChange = onVolumeChange,
+                sleepTimerEndTimeMs = sleepTimerEndTimeMs,
+                onSetSleepTimer = onSetSleepTimer,
+                onCancelSleepTimer = onCancelSleepTimer,
                 modifier = Modifier.fillMaxWidth()
             )
 

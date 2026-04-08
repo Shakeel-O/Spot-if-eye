@@ -30,9 +30,11 @@ fun SearchSection(
     isLoading: Boolean,
     selectedTrackId: String?,
     noResultsQuery: String?,
-    onTrackClick: (SpotifyTrack) -> Unit,
+    recentlyPlayed: List<SpotifyTrack>,
+    onTrackClick: (SpotifyTrack, List<SpotifyTrack>) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val showRecentlyPlayed = query.isEmpty() && recentlyPlayed.isNotEmpty()
     Column(modifier = modifier) {
         // Search bar
         TextField(
@@ -123,7 +125,39 @@ fun SearchSection(
                         TrackItem(
                             track = track,
                             isSelected = track.id == selectedTrackId,
-                            onClick = { onTrackClick(track) }
+                            onClick = { onTrackClick(track, results) }
+                        )
+                    }
+                }
+            }
+
+            androidx.compose.animation.AnimatedVisibility(
+                visible = showRecentlyPlayed,
+                enter = fadeIn(),
+                exit = fadeOut()
+            ) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(vertical = 4.dp)
+                ) {
+                    item(key = "recently_played_header") {
+                        Text(
+                            text = "Recently played",
+                            color = TextSecondary,
+                            style = MaterialTheme.typography.labelMedium,
+                            modifier = Modifier.padding(
+                                start = 16.dp,
+                                end = 16.dp,
+                                top = 8.dp,
+                                bottom = 4.dp
+                            )
+                        )
+                    }
+                    items(recentlyPlayed, key = { it.id }) { track ->
+                        TrackItem(
+                            track = track,
+                            isSelected = track.id == selectedTrackId,
+                            onClick = { onTrackClick(track, recentlyPlayed) }
                         )
                     }
                 }

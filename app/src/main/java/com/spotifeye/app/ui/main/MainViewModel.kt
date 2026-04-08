@@ -6,8 +6,10 @@ import com.spotifeye.app.data.model.LyricsState
 import com.spotifeye.app.data.model.SpotifyTrack
 import com.spotifeye.app.data.repository.LyricsRepository
 import com.spotifeye.app.data.repository.SearchRepository
+import com.spotifeye.app.data.storage.RecentlyPlayedStore
 import com.spotifeye.app.player.PlayerManager
 import com.spotifeye.app.player.PlayerUiState
+import com.spotifeye.app.player.SleepTimerManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.*
@@ -19,6 +21,8 @@ import javax.inject.Inject
 class MainViewModel @Inject constructor(
     private val searchRepository: SearchRepository,
     private val lyricsRepository: LyricsRepository,
+    private val recentlyPlayedStore: RecentlyPlayedStore,
+    private val sleepTimerManager: SleepTimerManager,
     val playerManager: PlayerManager
 ) : ViewModel() {
 
@@ -46,7 +50,25 @@ class MainViewModel @Inject constructor(
     private val _volume = MutableStateFlow(1f)
     val volume: StateFlow<Float> = _volume.asStateFlow()
 
+    // Playback queue (captured from the list the current track was picked from)
+    private var playbackQueue: List<SpotifyTrack> = emptyList()
+    private var currentIndex: Int = -1
+
+    // Recently played tracks, persisted across app restarts
+    private val _recentlyPlayed = MutableStateFlow<List<SpotifyTrack>>(emptyList())
+    val recentlyPlayed: StateFlow<List<SpotifyTrack>> = _recentlyPlayed.asStateFlow()
+
+    // Sleep timer end time (epoch ms), null when no timer active
+    val sleepTimerEndTimeMs: StateFlow<Long?> = sleepTimerManager.endTimeMs
+
     init {
+        _recentlyPlayed.value = recentlyPlayedStore.load()
+
+        // Auto-advance to the next queued track when the current one ends.
+        playerManager.trackEnded
+            .onEach { autoAdvance() }
+            .launchIn(viewModelScope)
+
         // Debounced search
         _query
             .debounce(400)
@@ -61,6 +83,14 @@ class MainViewModel @Inject constructor(
                 performSearch(query)
             }
             .launchIn(viewModelScope)
+    }
+
+    private fun autoAdvance() {
+        val nextIdx = currentIndex + 1
+        if (nextIdx in playbackQueue.indices) {
+            currentIndex = nextIdx
+            playTrack(playbackQueue[nextIdx])
+        }
     }
 
     fun onQueryChange(newQuery: String) {
@@ -92,7 +122,31 @@ class MainViewModel @Inject constructor(
         )
     }
 
-    fun onTrackSelected(track: SpotifyTrack) {
+    fun onTrackSelected(track: SpotifyTrack, source: List<SpotifyTrack> = emptyList()) {
+        // Capture the source list as the playback queue so skip next/previous
+        // can walk through it. If no source is provided, fall back to the
+        // current search results.
+        val queue = source.ifEmpty { _searchResults.value }
+        val index = queue.indexOfFirst { it.id == track.id }
+        if (index >= 0) {
+            playbackQueue = queue
+            currentIndex = index
+        } else {
+            playbackQueue = listOf(track)
+            currentIndex = 0
+        }
+        addToRecentlyPlayed(track)
+        playTrack(track)
+    }
+
+    private fun addToRecentlyPlayed(track: SpotifyTrack) {
+        val updated = (listOf(track) + _recentlyPlayed.value.filterNot { it.id == track.id })
+            .take(RecentlyPlayedStore.MAX_SIZE)
+        _recentlyPlayed.value = updated
+        recentlyPlayedStore.save(updated)
+    }
+
+    private fun playTrack(track: SpotifyTrack) {
         playerManager.play(track)
         fetchLyrics(track)
     }
@@ -110,13 +164,26 @@ class MainViewModel @Inject constructor(
 
     fun togglePlayPause() = playerManager.togglePlayPause()
     fun seekTo(positionMs: Long) = playerManager.seekTo(positionMs)
-    fun skipNext() = playerManager.skipNext()
-    fun skipPrevious() = playerManager.skipPrevious()
+
+    fun skipNext() {
+        if (currentIndex < 0 || currentIndex >= playbackQueue.size - 1) return
+        currentIndex += 1
+        playTrack(playbackQueue[currentIndex])
+    }
+
+    fun skipPrevious() {
+        if (currentIndex <= 0) return
+        currentIndex -= 1
+        playTrack(playbackQueue[currentIndex])
+    }
 
     fun onVolumeChange(newVolume: Float) {
         _volume.value = newVolume
         playerManager.setVolume(newVolume)
     }
+
+    fun setSleepTimer(durationMs: Long) = sleepTimerManager.setTimer(durationMs)
+    fun cancelSleepTimer() = sleepTimerManager.cancelTimer()
 
     fun connectPlayer() = playerManager.connectSpotify()
 
