@@ -1,0 +1,178 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.spotifeye.app"
+4    android:versionCode="1"
+5    android:versionName="1.0" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="26"
+9        android:targetSdkVersion="34" />
+10
+11    <uses-permission android:name="android.permission.INTERNET" />
+11-->C:\Users\shake\Projects\spot-if-eye\app\src\main\AndroidManifest.xml:4:5-67
+11-->C:\Users\shake\Projects\spot-if-eye\app\src\main\AndroidManifest.xml:4:22-64
+12
+13    <queries>
+13-->[spotify-app-remote-release-0.8.0.aar] C:\Users\shake\.gradle\caches\transforms-4\968d7b53f335b8d49db96fd0d7faf564\transformed\spotify-app-remote-release-0.8.0\AndroidManifest.xml:27:5-32:15
+14        <package android:name="com.spotify.music" />
+14-->[spotify-app-remote-release-0.8.0.aar] C:\Users\shake\.gradle\caches\transforms-4\968d7b53f335b8d49db96fd0d7faf564\transformed\spotify-app-remote-release-0.8.0\AndroidManifest.xml:28:9-53
+14-->[spotify-app-remote-release-0.8.0.aar] C:\Users\shake\.gradle\caches\transforms-4\968d7b53f335b8d49db96fd0d7faf564\transformed\spotify-app-remote-release-0.8.0\AndroidManifest.xml:28:18-50
+15        <package android:name="com.spotify.music.debug" />
+15-->[spotify-app-remote-release-0.8.0.aar] C:\Users\shake\.gradle\caches\transforms-4\968d7b53f335b8d49db96fd0d7faf564\transformed\spotify-app-remote-release-0.8.0\AndroidManifest.xml:29:9-59
+15-->[spotify-app-remote-release-0.8.0.aar] C:\Users\shake\.gradle\caches\transforms-4\968d7b53f335b8d49db96fd0d7faf564\transformed\spotify-app-remote-release-0.8.0\AndroidManifest.xml:29:18-56
+16        <package android:name="com.spotify.music.canary" />
+16-->[spotify-app-remote-release-0.8.0.aar] C:\Users\shake\.gradle\caches\transforms-4\968d7b53f335b8d49db96fd0d7faf564\transformed\spotify-app-remote-release-0.8.0\AndroidManifest.xml:30:9-60
+16-->[spotify-app-remote-release-0.8.0.aar] C:\Users\shake\.gradle\caches\transforms-4\968d7b53f335b8d49db96fd0d7faf564\transformed\spotify-app-remote-release-0.8.0\AndroidManifest.xml:30:18-57
+17        <package android:name="com.spotify.music.partners" />
+17-->[spotify-app-remote-release-0.8.0.aar] C:\Users\shake\.gradle\caches\transforms-4\968d7b53f335b8d49db96fd0d7faf564\transformed\spotify-app-remote-release-0.8.0\AndroidManifest.xml:31:9-62
+17-->[spotify-app-remote-release-0.8.0.aar] C:\Users\shake\.gradle\caches\transforms-4\968d7b53f335b8d49db96fd0d7faf564\transformed\spotify-app-remote-release-0.8.0\AndroidManifest.xml:31:18-59
+18    </queries>
+19
+20    <permission
+20-->[androidx.core:core:1.13.1] C:\Users\shake\.gradle\caches\transforms-4\6988979a739a0222ebdb3bb75fff3af7\transformed\core-1.13.1\AndroidManifest.xml:22:5-24:47
+21        android:name="com.spotifeye.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+21-->[androidx.core:core:1.13.1] C:\Users\shake\.gradle\caches\transforms-4\6988979a739a0222ebdb3bb75fff3af7\transformed\core-1.13.1\AndroidManifest.xml:23:9-81
+22        android:protectionLevel="signature" />
+22-->[androidx.core:core:1.13.1] C:\Users\shake\.gradle\caches\transforms-4\6988979a739a0222ebdb3bb75fff3af7\transformed\core-1.13.1\AndroidManifest.xml:24:9-44
+23
+24    <uses-permission android:name="com.spotifeye.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+24-->[androidx.core:core:1.13.1] C:\Users\shake\.gradle\caches\transforms-4\6988979a739a0222ebdb3bb75fff3af7\transformed\core-1.13.1\AndroidManifest.xml:26:5-97
+24-->[androidx.core:core:1.13.1] C:\Users\shake\.gradle\caches\transforms-4\6988979a739a0222ebdb3bb75fff3af7\transformed\core-1.13.1\AndroidManifest.xml:26:22-94
+25
+26    <application
+26-->C:\Users\shake\Projects\spot-if-eye\app\src\main\AndroidManifest.xml:6:5-35:19
+27        android:name="com.spotifeye.app.SpotIfEyeApp"
+27-->C:\Users\shake\Projects\spot-if-eye\app\src\main\AndroidManifest.xml:7:9-37
+28        android:allowBackup="true"
+28-->C:\Users\shake\Projects\spot-if-eye\app\src\main\AndroidManifest.xml:8:9-35
+29        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+29-->[androidx.core:core:1.13.1] C:\Users\shake\.gradle\caches\transforms-4\6988979a739a0222ebdb3bb75fff3af7\transformed\core-1.13.1\AndroidManifest.xml:28:18-86
+30        android:debuggable="true"
+31        android:extractNativeLibs="false"
+32        android:icon="@mipmap/ic_launcher"
+32-->C:\Users\shake\Projects\spot-if-eye\app\src\main\AndroidManifest.xml:9:9-43
+33        android:label="@string/app_name"
+33-->C:\Users\shake\Projects\spot-if-eye\app\src\main\AndroidManifest.xml:10:9-41
+34        android:supportsRtl="true"
+34-->C:\Users\shake\Projects\spot-if-eye\app\src\main\AndroidManifest.xml:11:9-35
+35        android:testOnly="true"
+36        android:theme="@style/Theme.SpotIfEye" >
+36-->C:\Users\shake\Projects\spot-if-eye\app\src\main\AndroidManifest.xml:12:9-47
+37        <activity
+37-->C:\Users\shake\Projects\spot-if-eye\app\src\main\AndroidManifest.xml:14:9-34:20
+38            android:name="com.spotifeye.app.MainActivity"
+38-->C:\Users\shake\Projects\spot-if-eye\app\src\main\AndroidManifest.xml:15:13-41
+39            android:exported="true"
+39-->C:\Users\shake\Projects\spot-if-eye\app\src\main\AndroidManifest.xml:16:13-36
+40            android:launchMode="singleTask"
+40-->C:\Users\shake\Projects\spot-if-eye\app\src\main\AndroidManifest.xml:17:13-44
+41            android:theme="@style/Theme.SpotIfEye" >
+41-->C:\Users\shake\Projects\spot-if-eye\app\src\main\AndroidManifest.xml:18:13-51
+42            <intent-filter>
+42-->C:\Users\shake\Projects\spot-if-eye\app\src\main\AndroidManifest.xml:20:13-23:29
+43                <action android:name="android.intent.action.MAIN" />
+43-->C:\Users\shake\Projects\spot-if-eye\app\src\main\AndroidManifest.xml:21:17-69
+43-->C:\Users\shake\Projects\spot-if-eye\app\src\main\AndroidManifest.xml:21:25-66
+44
+45                <category android:name="android.intent.category.LAUNCHER" />
+45-->C:\Users\shake\Projects\spot-if-eye\app\src\main\AndroidManifest.xml:22:17-77
+45-->C:\Users\shake\Projects\spot-if-eye\app\src\main\AndroidManifest.xml:22:27-74
+46            </intent-filter>
+47
+48            <!-- Spotify auth redirect deep link -->
+49            <intent-filter>
+49-->C:\Users\shake\Projects\spot-if-eye\app\src\main\AndroidManifest.xml:26:13-33:29
+50                <action android:name="android.intent.action.VIEW" />
+50-->C:\Users\shake\Projects\spot-if-eye\app\src\main\AndroidManifest.xml:27:17-69
+50-->C:\Users\shake\Projects\spot-if-eye\app\src\main\AndroidManifest.xml:27:25-66
+51
+52                <category android:name="android.intent.category.DEFAULT" />
+52-->C:\Users\shake\Projects\spot-if-eye\app\src\main\AndroidManifest.xml:28:17-76
+52-->C:\Users\shake\Projects\spot-if-eye\app\src\main\AndroidManifest.xml:28:27-73
+53                <category android:name="android.intent.category.BROWSABLE" />
+53-->C:\Users\shake\Projects\spot-if-eye\app\src\main\AndroidManifest.xml:29:17-78
+53-->C:\Users\shake\Projects\spot-if-eye\app\src\main\AndroidManifest.xml:29:27-75
+54
+55                <data
+55-->C:\Users\shake\Projects\spot-if-eye\app\src\main\AndroidManifest.xml:30:17-32:47
+56                    android:host="callback"
+56-->C:\Users\shake\Projects\spot-if-eye\app\src\main\AndroidManifest.xml:32:21-44
+57                    android:scheme="spotifeye" />
+57-->C:\Users\shake\Projects\spot-if-eye\app\src\main\AndroidManifest.xml:31:21-47
+58            </intent-filter>
+59        </activity>
+60        <activity
+60-->[androidx.compose.ui:ui-tooling-android:1.6.8] C:\Users\shake\.gradle\caches\transforms-4\2ccfa03d339f1f7a0337623ba401c8fa\transformed\ui-tooling-release\AndroidManifest.xml:23:9-25:39
+61            android:name="androidx.compose.ui.tooling.PreviewActivity"
+61-->[androidx.compose.ui:ui-tooling-android:1.6.8] C:\Users\shake\.gradle\caches\transforms-4\2ccfa03d339f1f7a0337623ba401c8fa\transformed\ui-tooling-release\AndroidManifest.xml:24:13-71
+62            android:exported="true" />
+62-->[androidx.compose.ui:ui-tooling-android:1.6.8] C:\Users\shake\.gradle\caches\transforms-4\2ccfa03d339f1f7a0337623ba401c8fa\transformed\ui-tooling-release\AndroidManifest.xml:25:13-36
+63
+64        <provider
+64-->[androidx.emoji2:emoji2:1.3.0] C:\Users\shake\.gradle\caches\transforms-4\edffa3322aacfd2fd1a4582b1271b29b\transformed\emoji2-1.3.0\AndroidManifest.xml:24:9-32:20
+65            android:name="androidx.startup.InitializationProvider"
+65-->[androidx.emoji2:emoji2:1.3.0] C:\Users\shake\.gradle\caches\transforms-4\edffa3322aacfd2fd1a4582b1271b29b\transformed\emoji2-1.3.0\AndroidManifest.xml:25:13-67
+66            android:authorities="com.spotifeye.app.androidx-startup"
+66-->[androidx.emoji2:emoji2:1.3.0] C:\Users\shake\.gradle\caches\transforms-4\edffa3322aacfd2fd1a4582b1271b29b\transformed\emoji2-1.3.0\AndroidManifest.xml:26:13-68
+67            android:exported="false" >
+67-->[androidx.emoji2:emoji2:1.3.0] C:\Users\shake\.gradle\caches\transforms-4\edffa3322aacfd2fd1a4582b1271b29b\transformed\emoji2-1.3.0\AndroidManifest.xml:27:13-37
+68            <meta-data
+68-->[androidx.emoji2:emoji2:1.3.0] C:\Users\shake\.gradle\caches\transforms-4\edffa3322aacfd2fd1a4582b1271b29b\transformed\emoji2-1.3.0\AndroidManifest.xml:29:13-31:52
+69                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+69-->[androidx.emoji2:emoji2:1.3.0] C:\Users\shake\.gradle\caches\transforms-4\edffa3322aacfd2fd1a4582b1271b29b\transformed\emoji2-1.3.0\AndroidManifest.xml:30:17-75
+70                android:value="androidx.startup" />
+70-->[androidx.emoji2:emoji2:1.3.0] C:\Users\shake\.gradle\caches\transforms-4\edffa3322aacfd2fd1a4582b1271b29b\transformed\emoji2-1.3.0\AndroidManifest.xml:31:17-49
+71            <meta-data
+71-->[androidx.lifecycle:lifecycle-process:2.8.4] C:\Users\shake\.gradle\caches\transforms-4\e3472dbcec141df87fc93c701497ac17\transformed\lifecycle-process-2.8.4\AndroidManifest.xml:29:13-31:52
+72                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+72-->[androidx.lifecycle:lifecycle-process:2.8.4] C:\Users\shake\.gradle\caches\transforms-4\e3472dbcec141df87fc93c701497ac17\transformed\lifecycle-process-2.8.4\AndroidManifest.xml:30:17-78
+73                android:value="androidx.startup" />
+73-->[androidx.lifecycle:lifecycle-process:2.8.4] C:\Users\shake\.gradle\caches\transforms-4\e3472dbcec141df87fc93c701497ac17\transformed\lifecycle-process-2.8.4\AndroidManifest.xml:31:17-49
+74            <meta-data
+74-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\shake\.gradle\caches\transforms-4\b008f51e4ff41a6d0fe818db5d3ed42d\transformed\profileinstaller-1.3.1\AndroidManifest.xml:29:13-31:52
+75                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+75-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\shake\.gradle\caches\transforms-4\b008f51e4ff41a6d0fe818db5d3ed42d\transformed\profileinstaller-1.3.1\AndroidManifest.xml:30:17-85
+76                android:value="androidx.startup" />
+76-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\shake\.gradle\caches\transforms-4\b008f51e4ff41a6d0fe818db5d3ed42d\transformed\profileinstaller-1.3.1\AndroidManifest.xml:31:17-49
+77        </provider>
+78
+79        <receiver
+79-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\shake\.gradle\caches\transforms-4\b008f51e4ff41a6d0fe818db5d3ed42d\transformed\profileinstaller-1.3.1\AndroidManifest.xml:34:9-52:20
+80            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+80-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\shake\.gradle\caches\transforms-4\b008f51e4ff41a6d0fe818db5d3ed42d\transformed\profileinstaller-1.3.1\AndroidManifest.xml:35:13-76
+81            android:directBootAware="false"
+81-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\shake\.gradle\caches\transforms-4\b008f51e4ff41a6d0fe818db5d3ed42d\transformed\profileinstaller-1.3.1\AndroidManifest.xml:36:13-44
+82            android:enabled="true"
+82-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\shake\.gradle\caches\transforms-4\b008f51e4ff41a6d0fe818db5d3ed42d\transformed\profileinstaller-1.3.1\AndroidManifest.xml:37:13-35
+83            android:exported="true"
+83-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\shake\.gradle\caches\transforms-4\b008f51e4ff41a6d0fe818db5d3ed42d\transformed\profileinstaller-1.3.1\AndroidManifest.xml:38:13-36
+84            android:permission="android.permission.DUMP" >
+84-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\shake\.gradle\caches\transforms-4\b008f51e4ff41a6d0fe818db5d3ed42d\transformed\profileinstaller-1.3.1\AndroidManifest.xml:39:13-57
+85            <intent-filter>
+85-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\shake\.gradle\caches\transforms-4\b008f51e4ff41a6d0fe818db5d3ed42d\transformed\profileinstaller-1.3.1\AndroidManifest.xml:40:13-42:29
+86                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+86-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\shake\.gradle\caches\transforms-4\b008f51e4ff41a6d0fe818db5d3ed42d\transformed\profileinstaller-1.3.1\AndroidManifest.xml:41:17-91
+86-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\shake\.gradle\caches\transforms-4\b008f51e4ff41a6d0fe818db5d3ed42d\transformed\profileinstaller-1.3.1\AndroidManifest.xml:41:25-88
+87            </intent-filter>
+88            <intent-filter>
+88-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\shake\.gradle\caches\transforms-4\b008f51e4ff41a6d0fe818db5d3ed42d\transformed\profileinstaller-1.3.1\AndroidManifest.xml:43:13-45:29
+89                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+89-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\shake\.gradle\caches\transforms-4\b008f51e4ff41a6d0fe818db5d3ed42d\transformed\profileinstaller-1.3.1\AndroidManifest.xml:44:17-85
+89-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\shake\.gradle\caches\transforms-4\b008f51e4ff41a6d0fe818db5d3ed42d\transformed\profileinstaller-1.3.1\AndroidManifest.xml:44:25-82
+90            </intent-filter>
+91            <intent-filter>
+91-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\shake\.gradle\caches\transforms-4\b008f51e4ff41a6d0fe818db5d3ed42d\transformed\profileinstaller-1.3.1\AndroidManifest.xml:46:13-48:29
+92                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+92-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\shake\.gradle\caches\transforms-4\b008f51e4ff41a6d0fe818db5d3ed42d\transformed\profileinstaller-1.3.1\AndroidManifest.xml:47:17-88
+92-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\shake\.gradle\caches\transforms-4\b008f51e4ff41a6d0fe818db5d3ed42d\transformed\profileinstaller-1.3.1\AndroidManifest.xml:47:25-85
+93            </intent-filter>
+94            <intent-filter>
+94-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\shake\.gradle\caches\transforms-4\b008f51e4ff41a6d0fe818db5d3ed42d\transformed\profileinstaller-1.3.1\AndroidManifest.xml:49:13-51:29
+95                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+95-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\shake\.gradle\caches\transforms-4\b008f51e4ff41a6d0fe818db5d3ed42d\transformed\profileinstaller-1.3.1\AndroidManifest.xml:50:17-95
+95-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\shake\.gradle\caches\transforms-4\b008f51e4ff41a6d0fe818db5d3ed42d\transformed\profileinstaller-1.3.1\AndroidManifest.xml:50:25-92
+96            </intent-filter>
+97        </receiver>
+98    </application>
+99
+100</manifest>
