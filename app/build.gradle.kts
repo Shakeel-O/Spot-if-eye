@@ -13,6 +13,13 @@ val localProperties = Properties().apply {
     if (file.exists()) load(file.inputStream())
 }
 
+// Shared signing key committed to the repo so every build (local debug, CI
+// feature-branch debug, tagged release APK) is signed with the same key and
+// Android treats them as updates rather than different apps. Password is
+// intentionally non-secret — anyone with repo access can re-sign, which is
+// acceptable for this project.
+val sharedKeystoreFile = rootProject.file("app/spotifeye.keystore")
+
 android {
     namespace = "com.spotifeye.app"
     compileSdk = 34
@@ -34,10 +41,34 @@ android {
             "SPOTIFY_REDIRECT_URI",
             "\"${localProperties.getProperty("SPOTIFY_REDIRECT_URI", "spotifeye://callback")}\""
         )
+        buildConfigField(
+            "String",
+            "GITHUB_REPO",
+            "\"${localProperties.getProperty("GITHUB_REPO", "")}\""
+        )
+    }
+
+    signingConfigs {
+        if (sharedKeystoreFile.exists()) {
+            create("shared") {
+                storeFile = sharedKeystoreFile
+                storePassword = "spotifeye"
+                keyAlias = "spotifeye"
+                keyPassword = "spotifeye"
+            }
+        }
     }
 
     buildTypes {
+        debug {
+            if (sharedKeystoreFile.exists()) {
+                signingConfig = signingConfigs.getByName("shared")
+            }
+        }
         release {
+            if (sharedKeystoreFile.exists()) {
+                signingConfig = signingConfigs.getByName("shared")
+            }
             isMinifyEnabled = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

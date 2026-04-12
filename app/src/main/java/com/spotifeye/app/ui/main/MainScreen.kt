@@ -2,8 +2,18 @@ package com.spotifeye.app.ui.main
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
@@ -15,12 +25,21 @@ import com.spotifeye.app.player.PlayerUiState
 import com.spotifeye.app.ui.lyrics.LyricsSection
 import com.spotifeye.app.ui.player.PlayerSection
 import com.spotifeye.app.ui.search.SearchSection
+import com.spotifeye.app.ui.settings.SettingsScreen
 import com.spotifeye.app.ui.theme.*
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
     viewModel: MainViewModel = hiltViewModel()
 ) {
+    var showSettings by rememberSaveable { mutableStateOf(false) }
+
+    if (showSettings) {
+        SettingsScreen(onBack = { showSettings = false })
+        return
+    }
+
     val query by viewModel.query.collectAsStateWithLifecycle()
     val searchResults by viewModel.searchResults.collectAsStateWithLifecycle()
     val isSearching by viewModel.isSearching.collectAsStateWithLifecycle()
@@ -36,42 +55,67 @@ fun MainScreen(
     val configuration = LocalConfiguration.current
     val isWide = configuration.screenWidthDp >= 600
 
-    if (isWide) {
-        WideLayout(
-            query = query,
-            onQueryChange = viewModel::onQueryChange,
-            searchResults = searchResults,
-            isSearching = isSearching,
-            selectedTrackId = playerState.currentTrack?.id,
-            noResultsQuery = noResultsQuery,
-            onTrackClick = viewModel::onTrackSelected,
-            playerState = playerState,
-            lyricsState = lyricsState,
-            volume = volume,
-            onTogglePlayPause = viewModel::togglePlayPause,
-            onSeek = viewModel::seekTo,
-            onSkipNext = viewModel::skipNext,
-            onSkipPrevious = viewModel::skipPrevious,
-            onVolumeChange = viewModel::onVolumeChange
-        )
-    } else {
-        CompactLayout(
-            query = query,
-            onQueryChange = viewModel::onQueryChange,
-            searchResults = searchResults,
-            isSearching = isSearching,
-            selectedTrackId = playerState.currentTrack?.id,
-            noResultsQuery = noResultsQuery,
-            onTrackClick = viewModel::onTrackSelected,
-            playerState = playerState,
-            lyricsState = lyricsState,
-            volume = volume,
-            onTogglePlayPause = viewModel::togglePlayPause,
-            onSeek = viewModel::seekTo,
-            onSkipNext = viewModel::skipNext,
-            onSkipPrevious = viewModel::skipPrevious,
-            onVolumeChange = viewModel::onVolumeChange
-        )
+    Scaffold(
+        containerColor = Background,
+        topBar = {
+            TopAppBar(
+                title = { Text("Spot-if-eye", color = TextPrimary) },
+                actions = {
+                    IconButton(onClick = { showSettings = true }) {
+                        Icon(
+                            Icons.Default.Settings,
+                            contentDescription = "Settings",
+                            tint = TextPrimary
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Background,
+                    titleContentColor = TextPrimary,
+                    actionIconContentColor = TextPrimary
+                )
+            )
+        }
+    ) { padding ->
+        Box(modifier = Modifier.padding(padding)) {
+            if (isWide) {
+                WideLayout(
+                    query = query,
+                    onQueryChange = viewModel::onQueryChange,
+                    searchResults = searchResults,
+                    isSearching = isSearching,
+                    selectedTrackId = playerState.currentTrack?.id,
+                    noResultsQuery = noResultsQuery,
+                    onTrackClick = viewModel::onTrackSelected,
+                    playerState = playerState,
+                    lyricsState = lyricsState,
+                    volume = volume,
+                    onTogglePlayPause = viewModel::togglePlayPause,
+                    onSeek = viewModel::seekTo,
+                    onSkipNext = viewModel::skipNext,
+                    onSkipPrevious = viewModel::skipPrevious,
+                    onVolumeChange = viewModel::onVolumeChange
+                )
+            } else {
+                CompactLayout(
+                    query = query,
+                    onQueryChange = viewModel::onQueryChange,
+                    searchResults = searchResults,
+                    isSearching = isSearching,
+                    selectedTrackId = playerState.currentTrack?.id,
+                    noResultsQuery = noResultsQuery,
+                    onTrackClick = viewModel::onTrackSelected,
+                    playerState = playerState,
+                    lyricsState = lyricsState,
+                    volume = volume,
+                    onTogglePlayPause = viewModel::togglePlayPause,
+                    onSeek = viewModel::seekTo,
+                    onSkipNext = viewModel::skipNext,
+                    onSkipPrevious = viewModel::skipPrevious,
+                    onVolumeChange = viewModel::onVolumeChange
+                )
+            }
+        }
     }
 }
 
