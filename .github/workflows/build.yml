@@ -32,6 +32,9 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
       - name: Write local.properties from secrets
         run: |
           cat >> local.properties <<EOF
@@ -43,7 +46,9 @@ jobs:
       - name: Assemble debug + lint
         run: ./gradlew assembleDebug lint --no-daemon
 
-  # On push to any non-main branch: build a debug APK and attach it to the Actions run.
+  # On push to any non-main branch: build a debug APK, upload it as an Actions artifact
+  # (per-commit history, 14-day retention) AND publish a rolling per-branch pre-release
+  # so the latest APK is always one click away from the repo's Releases page.
   build-debug-apk:
     name: Debug APK (feature branch)
     if: >-
@@ -51,6 +56,8 @@ jobs:
       github.ref != 'refs/heads/main' &&
       !startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # required to publish the rolling dev pre-release
     steps:
       - uses: actions/checkout@v4
 
@@ -62,6 +69,9 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
 
       - name: Write local.properties from secrets
         run: |
@@ -80,13 +90,31 @@ jobs:
           slug="${GITHUB_REF_NAME//\//-}"
           echo "slug=$slug" >> "$GITHUB_OUTPUT"
 
-      - name: Upload debug APK
+      - name: Upload debug APK (Actions artifact)
         uses: actions/upload-artifact@v4
         with:
           name: spotifeye-debug-${{ steps.branch.outputs.slug }}-${{ github.sha }}
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish rolling dev pre-release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="dev-${{ steps.branch.outputs.slug }}"
+          SHORT_SHA=$(git rev-parse --short HEAD)
+          # Delete the previous rolling release+tag (ignore if not present).
+          gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
+          # Copy the APK to a branch-labeled filename so downloads are self-describing.
+          cp app/build/outputs/apk/debug/app-debug.apk \
+             "spotifeye-${{ steps.branch.outputs.slug }}-debug.apk"
+          gh release create "$TAG" \
+            "spotifeye-${{ steps.branch.outputs.slug }}-debug.apk" \
+            --title "Dev build: ${{ github.ref_name }} ($SHORT_SHA)" \
+            --notes "Automated debug build from \`${{ github.ref_name }}\` @ \`${{ github.sha }}\`. Unsigned, not for release use. Rolling pre-release — overwritten on every push to this branch." \
+            --prerelease \
+            --target "${{ github.sha }}"
 
   # On tag push like v1.0: verify the tag matches versionName in build.gradle.kts,
   # build an unsigned release APK, and publish a GitHub Release with the APK attached.
@@ -107,6 +135,9 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
 
       - name: Write local.properties from secrets
         run: |
