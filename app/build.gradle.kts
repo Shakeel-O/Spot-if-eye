@@ -21,8 +21,8 @@ android {
         applicationId = "com.spotifeye.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 5
+        versionName = "1.4"
 
         buildConfigField(
             "String",
@@ -34,6 +34,20 @@ android {
             "SPOTIFY_REDIRECT_URI",
             "\"${localProperties.getProperty("SPOTIFY_REDIRECT_URI", "spotifeye://callback")}\""
         )
+        buildConfigField(
+            "String",
+            "GH_REPO",
+            "\"${localProperties.getProperty("GH_REPO", "")}\""
+        )
+    }
+
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
     }
 
     buildTypes {

@@ -137,4 +137,4 @@ if ! "$cygwin" && ! "$msys" ; then
 fi
 
 # Execute Gradle
-exec "$JAVACMD" $DEFAULT_JVM_OPTS $JAVA_OPTS $GRADLE_OPTS "$@"
+eval "exec \"\$JAVACMD\" $DEFAULT_JVM_OPTS $JAVA_OPTS $GRADLE_OPTS \"\$@\""
