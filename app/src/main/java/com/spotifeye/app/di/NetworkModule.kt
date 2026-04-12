@@ -1,6 +1,7 @@
 package com.spotifeye.app.di
 
 import com.spotifeye.app.auth.AuthInterceptor
+import com.spotifeye.app.data.api.GitHubApi
 import com.spotifeye.app.data.api.LrcLibApi
 import com.spotifeye.app.data.api.LyricaApi
 import com.spotifeye.app.data.api.SpotifyApi
@@ -133,5 +134,31 @@ object NetworkModule {
             .addConverterFactory(GsonConverterFactory.create())
             .build()
             .create(LyricaApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    @Named("github")
+    fun provideGitHubOkHttpClient(
+        loggingInterceptor: HttpLoggingInterceptor
+    ): OkHttpClient {
+        return OkHttpClient.Builder()
+            .addInterceptor(loggingInterceptor)
+            .connectTimeout(30, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .build()
+    }
+
+    @Provides
+    @Singleton
+    fun provideGitHubApi(
+        @Named("github") okHttpClient: OkHttpClient
+    ): GitHubApi {
+        return Retrofit.Builder()
+            .baseUrl("https://api.github.com/")
+            .client(okHttpClient)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+            .create(GitHubApi::class.java)
     }
 }

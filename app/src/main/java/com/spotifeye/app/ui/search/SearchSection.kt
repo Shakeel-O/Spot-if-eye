@@ -10,6 +10,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -31,16 +32,21 @@ fun SearchSection(
     selectedTrackId: String?,
     noResultsQuery: String?,
     onTrackClick: (SpotifyTrack) -> Unit,
+    onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier) {
-        // Search bar
+        // Search bar with settings
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
         TextField(
             value = query,
             onValueChange = onQueryChange,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+            modifier = Modifier.weight(1f),
             placeholder = {
                 Text("Search tracks...", color = TextMuted)
             },
@@ -74,6 +80,14 @@ fun SearchSection(
             shape = RoundedCornerShape(12.dp),
             singleLine = true
         )
+            IconButton(onClick = onSettingsClick) {
+                Icon(
+                    Icons.Default.Settings,
+                    contentDescription = "Settings",
+                    tint = TextSecondary
+                )
+            }
+        }
 
         Column(modifier = Modifier.fillMaxSize()) {
             androidx.compose.animation.AnimatedVisibility(

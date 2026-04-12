@@ -34,6 +34,11 @@ android {
             "SPOTIFY_REDIRECT_URI",
             "\"${localProperties.getProperty("SPOTIFY_REDIRECT_URI", "spotifeye://callback")}\""
         )
+        buildConfigField(
+            "String",
+            "GH_REPO",
+            "\"${localProperties.getProperty("GH_REPO", "")}\""
+        )
     }
 
     buildTypes {

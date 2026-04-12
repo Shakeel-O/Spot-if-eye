@@ -15,6 +15,7 @@ import com.spotifeye.app.player.PlayerUiState
 import com.spotifeye.app.ui.lyrics.LyricsSection
 import com.spotifeye.app.ui.player.PlayerSection
 import com.spotifeye.app.ui.search.SearchSection
+import com.spotifeye.app.ui.settings.SettingsScreen
 import com.spotifeye.app.ui.theme.*
 
 @Composable
@@ -28,9 +29,15 @@ fun MainScreen(
     val playerState by viewModel.playerState.collectAsStateWithLifecycle()
     val lyricsState by viewModel.lyricsState.collectAsStateWithLifecycle()
     val volume by viewModel.volume.collectAsStateWithLifecycle()
+    var showSettings by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         viewModel.connectPlayer()
+    }
+
+    if (showSettings) {
+        SettingsScreen(onBack = { showSettings = false })
+        return
     }
 
     val configuration = LocalConfiguration.current
@@ -52,7 +59,8 @@ fun MainScreen(
             onSeek = viewModel::seekTo,
             onSkipNext = viewModel::skipNext,
             onSkipPrevious = viewModel::skipPrevious,
-            onVolumeChange = viewModel::onVolumeChange
+            onVolumeChange = viewModel::onVolumeChange,
+            onSettingsClick = { showSettings = true }
         )
     } else {
         CompactLayout(
@@ -70,7 +78,8 @@ fun MainScreen(
             onSeek = viewModel::seekTo,
             onSkipNext = viewModel::skipNext,
             onSkipPrevious = viewModel::skipPrevious,
-            onVolumeChange = viewModel::onVolumeChange
+            onVolumeChange = viewModel::onVolumeChange,
+            onSettingsClick = { showSettings = true }
         )
     }
 }
@@ -91,7 +100,8 @@ private fun CompactLayout(
     onSeek: (Long) -> Unit,
     onSkipNext: () -> Unit,
     onSkipPrevious: () -> Unit,
-    onVolumeChange: (Float) -> Unit
+    onVolumeChange: (Float) -> Unit,
+    onSettingsClick: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -107,6 +117,7 @@ private fun CompactLayout(
             selectedTrackId = selectedTrackId,
             noResultsQuery = noResultsQuery,
             onTrackClick = onTrackClick,
+            onSettingsClick = onSettingsClick,
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
@@ -168,7 +179,8 @@ private fun WideLayout(
     onSeek: (Long) -> Unit,
     onSkipNext: () -> Unit,
     onSkipPrevious: () -> Unit,
-    onVolumeChange: (Float) -> Unit
+    onVolumeChange: (Float) -> Unit,
+    onSettingsClick: () -> Unit
 ) {
     Row(
         modifier = Modifier
@@ -184,6 +196,7 @@ private fun WideLayout(
             selectedTrackId = selectedTrackId,
             noResultsQuery = noResultsQuery,
             onTrackClick = onTrackClick,
+            onSettingsClick = onSettingsClick,
             modifier = Modifier
                 .fillMaxHeight()
                 .weight(1f)
