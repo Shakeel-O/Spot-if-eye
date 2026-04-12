@@ -256,7 +256,27 @@ class PlayerManager @Inject constructor(
     }
 
     fun setVolume(volume: Float) {
-        mediaPlayer?.setVolume(volume, volume)
+        when (_state.value.playbackMode) {
+            PlaybackMode.SPOTIFY_SDK -> {
+                // SDK doesn't expose volume control; fall through to Web API
+                scope.launch {
+                    try {
+                        spotifyApi.setVolume((volume * 100).toInt().coerceIn(0, 100))
+                    } catch (_: Exception) {}
+                }
+            }
+            PlaybackMode.WEB_API -> {
+                scope.launch {
+                    try {
+                        spotifyApi.setVolume((volume * 100).toInt().coerceIn(0, 100))
+                    } catch (_: Exception) {}
+                }
+            }
+            PlaybackMode.PREVIEW -> {
+                mediaPlayer?.setVolume(volume, volume)
+            }
+            PlaybackMode.UNAVAILABLE -> {}
+        }
     }
 
     private fun startSdkPositionTracking() {
