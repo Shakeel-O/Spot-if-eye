@@ -25,6 +25,11 @@ interface SpotifyApi {
     @PUT("v1/me/player/pause")
     suspend fun pausePlayback(): Response<Unit>
 
+    @PUT("v1/me/player/seek")
+    suspend fun seekToPosition(
+        @Query("position_ms") positionMs: Long
+    ): Response<Unit>
+
     @GET("v1/me/player/currently-playing")
     suspend fun getCurrentPlayback(): Response<PlaybackState>
 }

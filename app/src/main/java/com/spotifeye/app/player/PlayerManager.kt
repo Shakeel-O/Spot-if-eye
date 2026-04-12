@@ -48,6 +48,7 @@ class PlayerManager @Inject constructor(
     val state: StateFlow<PlayerUiState> = _state.asStateFlow()
 
     private var sdkConnected = false
+    private var seekInFlight = false
 
     fun connectSpotify() {
         val params = ConnectionParams.Builder(BuildConfig.SPOTIFY_CLIENT_ID)
@@ -74,12 +75,14 @@ class PlayerManager @Inject constructor(
 
     private fun subscribeToPlayerState() {
         spotifyAppRemote?.playerApi?.subscribeToPlayerState()?.setEventCallback { playerState ->
-            _state.update {
-                it.copy(
-                    isPlaying = !playerState.isPaused,
-                    positionMs = playerState.playbackPosition,
-                    durationMs = playerState.track?.duration ?: it.durationMs
-                )
+            if (!seekInFlight) {
+                _state.update {
+                    it.copy(
+                        isPlaying = !playerState.isPaused,
+                        positionMs = playerState.playbackPosition,
+                        durationMs = playerState.track?.duration ?: it.durationMs
+                    )
+                }
             }
         }
     }
@@ -213,21 +216,31 @@ class PlayerManager @Inject constructor(
     }
 
     fun seekTo(positionMs: Long) {
-        val current = _state.value
-        when (current.playbackMode) {
-            PlaybackMode.SPOTIFY_SDK -> spotifyAppRemote?.playerApi?.seekTo(positionMs)
+        _state.update { it.copy(positionMs = positionMs) }
+        seekInFlight = true
+
+        when (_state.value.playbackMode) {
+            PlaybackMode.SPOTIFY_SDK -> {
+                spotifyAppRemote?.playerApi?.seekTo(positionMs)?.setResultCallback {
+                    seekInFlight = false
+                }
+            }
             PlaybackMode.WEB_API -> {
                 scope.launch {
                     try {
-                        // Web API seek requires a separate endpoint, using position_ms as query
-                        // For simplicity, just update local state
+                        spotifyApi.seekToPosition(positionMs)
                     } catch (_: Exception) {}
+                    seekInFlight = false
                 }
             }
-            PlaybackMode.PREVIEW -> mediaPlayer?.seekTo(positionMs.toInt())
-            PlaybackMode.UNAVAILABLE -> {}
+            PlaybackMode.PREVIEW -> {
+                mediaPlayer?.seekTo(positionMs.toInt())
+                seekInFlight = false
+            }
+            PlaybackMode.UNAVAILABLE -> {
+                seekInFlight = false
+            }
         }
-        _state.update { it.copy(positionMs = positionMs) }
     }
 
     fun skipNext() {
@@ -251,11 +264,13 @@ class PlayerManager @Inject constructor(
         positionJob = scope.launch {
             while (isActive) {
                 spotifyAppRemote?.playerApi?.playerState?.setResultCallback { playerState ->
-                    _state.update {
-                        it.copy(
-                            positionMs = playerState.playbackPosition,
-                            isPlaying = !playerState.isPaused
-                        )
+                    if (!seekInFlight) {
+                        _state.update {
+                            it.copy(
+                                positionMs = playerState.playbackPosition,
+                                isPlaying = !playerState.isPaused
+                            )
+                        }
                     }
                 }
                 delay(1000)
@@ -271,11 +286,13 @@ class PlayerManager @Inject constructor(
                     val response = spotifyApi.getCurrentPlayback()
                     if (response.isSuccessful) {
                         response.body()?.let { state ->
-                            _state.update {
-                                it.copy(
-                                    positionMs = state.progressMs ?: it.positionMs,
-                                    isPlaying = state.isPlaying ?: it.isPlaying
-                                )
+                            if (!seekInFlight) {
+                                _state.update {
+                                    it.copy(
+                                        positionMs = state.progressMs ?: it.positionMs,
+                                        isPlaying = state.isPlaying ?: it.isPlaying
+                                    )
+                                }
                             }
                         }
                     }
@@ -291,7 +308,7 @@ class PlayerManager @Inject constructor(
             while (isActive) {
                 mediaPlayer?.let { mp ->
                     try {
-                        if (mp.isPlaying) {
+                        if (mp.isPlaying && !seekInFlight) {
                             _state.update { it.copy(positionMs = mp.currentPosition.toLong()) }
                         }
                     } catch (_: IllegalStateException) {}
