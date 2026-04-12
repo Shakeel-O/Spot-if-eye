@@ -46,6 +46,14 @@ jobs:
           sed -i 's/\r$//' ./gradlew
           chmod +x ./gradlew
 
+      - name: Download Spotify App Remote SDK
+        run: |
+          # The AAR is gitignored (app/libs/*.aar) and not in the repo.
+          # build.gradle.kts pulls every .aar in app/libs/ via fileTree.
+          mkdir -p app/libs
+          curl -fsSL -o app/libs/spotify-app-remote.aar \
+            https://github.com/spotify/android-sdk/releases/download/v0.8.0-appremote_v2.1.0-auth/spotify-app-remote-release-0.8.0.aar
+
       - name: Build debug APK
         run: ./gradlew assembleDebug --no-daemon
 
