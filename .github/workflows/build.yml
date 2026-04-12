@@ -36,8 +36,10 @@ jobs:
           echo "SPOTIFY_REDIRECT_URI=${{ secrets.SPOTIFY_REDIRECT_URI }}" >> local.properties
           echo "GH_REPO=${{ secrets.GH_REPO }}" >> local.properties
 
-      - name: Make gradlew executable
-        run: chmod +x gradlew
+      - name: Fix gradlew line endings and permissions
+        run: |
+          sed -i 's/\r$//' gradlew
+          chmod +x gradlew
 
       - name: Build debug APK
         run: ./gradlew assembleDebug
