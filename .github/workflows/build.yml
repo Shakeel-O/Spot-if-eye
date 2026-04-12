@@ -1,0 +1,149 @@
+name: Build
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+# Cancel in-progress runs for the same branch/PR when a new push lands.
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # On push to main and on PRs to main: just verify the project builds. No APK artifact.
+  build-check:
+    name: Build check (main)
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Write local.properties from secrets
+        run: |
+          cat >> local.properties <<EOF
+          SPOTIFY_CLIENT_ID=${{ secrets.SPOTIFY_CLIENT_ID }}
+          SPOTIFY_REDIRECT_URI=${{ secrets.SPOTIFY_REDIRECT_URI }}
+          GH_REPO=${{ secrets.GH_REPO }}
+          EOF
+
+      - name: Assemble debug + lint
+        run: ./gradlew assembleDebug lint --no-daemon
+
+  # On push to any non-main branch: build a debug APK and attach it to the Actions run.
+  build-debug-apk:
+    name: Debug APK (feature branch)
+    if: >-
+      github.event_name == 'push' &&
+      github.ref != 'refs/heads/main' &&
+      !startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Write local.properties from secrets
+        run: |
+          cat >> local.properties <<EOF
+          SPOTIFY_CLIENT_ID=${{ secrets.SPOTIFY_CLIENT_ID }}
+          SPOTIFY_REDIRECT_URI=${{ secrets.SPOTIFY_REDIRECT_URI }}
+          GH_REPO=${{ secrets.GH_REPO }}
+          EOF
+
+      - name: Assemble debug APK
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Sanitize branch name for artifact
+        id: branch
+        run: |
+          slug="${GITHUB_REF_NAME//\//-}"
+          echo "slug=$slug" >> "$GITHUB_OUTPUT"
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: spotifeye-debug-${{ steps.branch.outputs.slug }}-${{ github.sha }}
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  # On tag push like v1.0: verify the tag matches versionName in build.gradle.kts,
+  # build an unsigned release APK, and publish a GitHub Release with the APK attached.
+  release:
+    name: Release (tag push)
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # required to create the release
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Write local.properties from secrets
+        run: |
+          cat >> local.properties <<EOF
+          SPOTIFY_CLIENT_ID=${{ secrets.SPOTIFY_CLIENT_ID }}
+          SPOTIFY_REDIRECT_URI=${{ secrets.SPOTIFY_REDIRECT_URI }}
+          GH_REPO=${{ secrets.GH_REPO }}
+          EOF
+
+      - name: Verify tag matches versionName
+        id: verify
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          version=$(grep -oE 'versionName\s*=\s*"[^"]+"' app/build.gradle.kts | head -n 1 | sed -E 's/.*"([^"]+)".*/\1/')
+          echo "Tag: $tag"
+          echo "versionName in build.gradle.kts: $version"
+          if [ "$tag" != "$version" ]; then
+            echo "::error::Tag '$tag' does not match versionName '$version' in app/build.gradle.kts. Bump versionName before tagging."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Assemble release APK (unsigned)
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Locate release APK
+        id: apk
+        run: |
+          path=$(ls app/build/outputs/apk/release/*.apk | head -n 1)
+          echo "Found APK: $path"
+          echo "path=$path" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: ${{ github.ref_name }}
+          generate_release_notes: true
+          files: ${{ steps.apk.outputs.path }}
+          fail_on_unmatched_files: true

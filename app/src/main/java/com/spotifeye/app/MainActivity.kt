@@ -13,9 +13,12 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.spotifeye.app.auth.AuthManager
 import com.spotifeye.app.ui.login.LoginScreen
 import com.spotifeye.app.ui.main.MainScreen
+import com.spotifeye.app.ui.main.MainViewModel
+import com.spotifeye.app.ui.settings.SettingsScreen
 import com.spotifeye.app.ui.theme.SpotIfEyeTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -49,7 +52,21 @@ class MainActivity : ComponentActivity() {
                         .systemBarsPadding()
                 ) { authenticated ->
                     if (authenticated) {
-                        MainScreen()
+                        // Share a single MainViewModel between MainScreen and the Settings overlay
+                        // so toggling the gear icon survives recomposition and doesn't spawn a new VM.
+                        val mainVm: MainViewModel = hiltViewModel()
+                        val showSettings by mainVm.showSettings.collectAsState()
+                        AnimatedContent(
+                            targetState = showSettings,
+                            transitionSpec = { fadeIn() togetherWith fadeOut() },
+                            label = "settings_transition"
+                        ) { inSettings ->
+                            if (inSettings) {
+                                SettingsScreen(onBack = mainVm::closeSettings)
+                            } else {
+                                MainScreen(viewModel = mainVm)
+                            }
+                        }
                     } else {
                         LoginScreen(onConnectClick = ::startSpotifyAuth)
                     }

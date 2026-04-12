@@ -2,8 +2,13 @@ package com.spotifeye.app.ui.main
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
@@ -36,42 +41,58 @@ fun MainScreen(
     val configuration = LocalConfiguration.current
     val isWide = configuration.screenWidthDp >= 600
 
-    if (isWide) {
-        WideLayout(
-            query = query,
-            onQueryChange = viewModel::onQueryChange,
-            searchResults = searchResults,
-            isSearching = isSearching,
-            selectedTrackId = playerState.currentTrack?.id,
-            noResultsQuery = noResultsQuery,
-            onTrackClick = viewModel::onTrackSelected,
-            playerState = playerState,
-            lyricsState = lyricsState,
-            volume = volume,
-            onTogglePlayPause = viewModel::togglePlayPause,
-            onSeek = viewModel::seekTo,
-            onSkipNext = viewModel::skipNext,
-            onSkipPrevious = viewModel::skipPrevious,
-            onVolumeChange = viewModel::onVolumeChange
-        )
-    } else {
-        CompactLayout(
-            query = query,
-            onQueryChange = viewModel::onQueryChange,
-            searchResults = searchResults,
-            isSearching = isSearching,
-            selectedTrackId = playerState.currentTrack?.id,
-            noResultsQuery = noResultsQuery,
-            onTrackClick = viewModel::onTrackSelected,
-            playerState = playerState,
-            lyricsState = lyricsState,
-            volume = volume,
-            onTogglePlayPause = viewModel::togglePlayPause,
-            onSeek = viewModel::seekTo,
-            onSkipNext = viewModel::skipNext,
-            onSkipPrevious = viewModel::skipPrevious,
-            onVolumeChange = viewModel::onVolumeChange
-        )
+    Box(modifier = Modifier.fillMaxSize()) {
+        if (isWide) {
+            WideLayout(
+                query = query,
+                onQueryChange = viewModel::onQueryChange,
+                searchResults = searchResults,
+                isSearching = isSearching,
+                selectedTrackId = playerState.currentTrack?.id,
+                noResultsQuery = noResultsQuery,
+                onTrackClick = viewModel::onTrackSelected,
+                playerState = playerState,
+                lyricsState = lyricsState,
+                volume = volume,
+                onTogglePlayPause = viewModel::togglePlayPause,
+                onSeek = viewModel::seekTo,
+                onSkipNext = viewModel::skipNext,
+                onSkipPrevious = viewModel::skipPrevious,
+                onVolumeChange = viewModel::onVolumeChange
+            )
+        } else {
+            CompactLayout(
+                query = query,
+                onQueryChange = viewModel::onQueryChange,
+                searchResults = searchResults,
+                isSearching = isSearching,
+                selectedTrackId = playerState.currentTrack?.id,
+                noResultsQuery = noResultsQuery,
+                onTrackClick = viewModel::onTrackSelected,
+                playerState = playerState,
+                lyricsState = lyricsState,
+                volume = volume,
+                onTogglePlayPause = viewModel::togglePlayPause,
+                onSeek = viewModel::seekTo,
+                onSkipNext = viewModel::skipNext,
+                onSkipPrevious = viewModel::skipPrevious,
+                onVolumeChange = viewModel::onVolumeChange
+            )
+        }
+
+        // Gear icon: top-right overlay, same position in both compact and wide layouts.
+        IconButton(
+            onClick = viewModel::openSettings,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(4.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Settings,
+                contentDescription = "Settings",
+                tint = TextSecondary
+            )
+        }
     }
 }
 
