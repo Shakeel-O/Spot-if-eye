@@ -160,7 +160,7 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      - name: Assemble release APK (unsigned)
+      - name: Assemble release APK (debug-signed)
         run: ./gradlew assembleRelease --no-daemon
 
       - name: Locate release APK
