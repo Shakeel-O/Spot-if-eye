@@ -2,7 +2,16 @@ package com.spotifeye.app.ui.main
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -17,8 +26,10 @@ import com.spotifeye.app.ui.player.PlayerSection
 import com.spotifeye.app.ui.search.SearchSection
 import com.spotifeye.app.ui.theme.*
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
+    onOpenSettings: () -> Unit,
     viewModel: MainViewModel = hiltViewModel()
 ) {
     val query by viewModel.query.collectAsStateWithLifecycle()
@@ -36,42 +47,67 @@ fun MainScreen(
     val configuration = LocalConfiguration.current
     val isWide = configuration.screenWidthDp >= 600
 
-    if (isWide) {
-        WideLayout(
-            query = query,
-            onQueryChange = viewModel::onQueryChange,
-            searchResults = searchResults,
-            isSearching = isSearching,
-            selectedTrackId = playerState.currentTrack?.id,
-            noResultsQuery = noResultsQuery,
-            onTrackClick = viewModel::onTrackSelected,
-            playerState = playerState,
-            lyricsState = lyricsState,
-            volume = volume,
-            onTogglePlayPause = viewModel::togglePlayPause,
-            onSeek = viewModel::seekTo,
-            onSkipNext = viewModel::skipNext,
-            onSkipPrevious = viewModel::skipPrevious,
-            onVolumeChange = viewModel::onVolumeChange
-        )
-    } else {
-        CompactLayout(
-            query = query,
-            onQueryChange = viewModel::onQueryChange,
-            searchResults = searchResults,
-            isSearching = isSearching,
-            selectedTrackId = playerState.currentTrack?.id,
-            noResultsQuery = noResultsQuery,
-            onTrackClick = viewModel::onTrackSelected,
-            playerState = playerState,
-            lyricsState = lyricsState,
-            volume = volume,
-            onTogglePlayPause = viewModel::togglePlayPause,
-            onSeek = viewModel::seekTo,
-            onSkipNext = viewModel::skipNext,
-            onSkipPrevious = viewModel::skipPrevious,
-            onVolumeChange = viewModel::onVolumeChange
-        )
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        containerColor = Background,
+        topBar = {
+            TopAppBar(
+                title = { Text("Spot-if-eye", color = TextPrimary) },
+                actions = {
+                    IconButton(onClick = onOpenSettings) {
+                        Icon(
+                            imageVector = Icons.Default.Settings,
+                            contentDescription = "Settings",
+                            tint = TextPrimary
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Surface,
+                    titleContentColor = TextPrimary
+                )
+            )
+        }
+    ) { innerPadding ->
+        Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+            if (isWide) {
+                WideLayout(
+                    query = query,
+                    onQueryChange = viewModel::onQueryChange,
+                    searchResults = searchResults,
+                    isSearching = isSearching,
+                    selectedTrackId = playerState.currentTrack?.id,
+                    noResultsQuery = noResultsQuery,
+                    onTrackClick = viewModel::onTrackSelected,
+                    playerState = playerState,
+                    lyricsState = lyricsState,
+                    volume = volume,
+                    onTogglePlayPause = viewModel::togglePlayPause,
+                    onSeek = viewModel::seekTo,
+                    onSkipNext = viewModel::skipNext,
+                    onSkipPrevious = viewModel::skipPrevious,
+                    onVolumeChange = viewModel::onVolumeChange
+                )
+            } else {
+                CompactLayout(
+                    query = query,
+                    onQueryChange = viewModel::onQueryChange,
+                    searchResults = searchResults,
+                    isSearching = isSearching,
+                    selectedTrackId = playerState.currentTrack?.id,
+                    noResultsQuery = noResultsQuery,
+                    onTrackClick = viewModel::onTrackSelected,
+                    playerState = playerState,
+                    lyricsState = lyricsState,
+                    volume = volume,
+                    onTogglePlayPause = viewModel::togglePlayPause,
+                    onSeek = viewModel::seekTo,
+                    onSkipNext = viewModel::skipNext,
+                    onSkipPrevious = viewModel::skipPrevious,
+                    onVolumeChange = viewModel::onVolumeChange
+                )
+            }
+        }
     }
 }
 
@@ -98,7 +134,6 @@ private fun CompactLayout(
             .fillMaxSize()
             .background(Background)
     ) {
-        // Top half: Search
         SearchSection(
             query = query,
             onQueryChange = onQueryChange,
@@ -114,7 +149,7 @@ private fun CompactLayout(
 
         HorizontalDivider(color = DividerColor, thickness = 1.dp)
 
-        // Bottom half: Player + Lyrics (no verticalScroll — LyricsSection handles its own scrolling)
+        // LyricsSection handles its own scrolling — no outer verticalScroll here
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -175,7 +210,6 @@ private fun WideLayout(
             .fillMaxSize()
             .background(Background)
     ) {
-        // Left: Search
         SearchSection(
             query = query,
             onQueryChange = onQueryChange,
@@ -189,7 +223,6 @@ private fun WideLayout(
                 .weight(1f)
         )
 
-        // Vertical divider
         Box(
             modifier = Modifier
                 .fillMaxHeight()
@@ -197,7 +230,7 @@ private fun WideLayout(
                 .background(DividerColor)
         )
 
-        // Right: Player + Lyrics (no verticalScroll — LyricsSection handles its own scrolling)
+        // LyricsSection handles its own scrolling — no outer verticalScroll here
         Column(
             modifier = Modifier
                 .fillMaxHeight()

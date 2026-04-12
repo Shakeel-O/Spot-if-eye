@@ -21,8 +21,8 @@ android {
         applicationId = "com.spotifeye.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
 
         buildConfigField(
             "String",
@@ -33,6 +33,11 @@ android {
             "String",
             "SPOTIFY_REDIRECT_URI",
             "\"${localProperties.getProperty("SPOTIFY_REDIRECT_URI", "spotifeye://callback")}\""
+        )
+        buildConfigField(
+            "String",
+            "GH_REPO",
+            "\"${localProperties.getProperty("GH_REPO", "Shakeel-O/Spot-if-eye")}\""
         )
     }
 
