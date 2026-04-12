@@ -21,8 +21,8 @@ android {
         applicationId = "com.spotifeye.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
 
         buildConfigField(
             "String",
@@ -39,6 +39,18 @@ android {
             "GH_REPO",
             "\"${localProperties.getProperty("GH_REPO", "Shakeel-O/Spot-if-eye")}\""
         )
+    }
+
+    signingConfigs {
+        // Shared debug keystore committed at app/debug.keystore so every build
+        // (local, CI, release) is signed with the same certificate, meaning
+        // update installs work instead of failing with "App not installed".
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
     }
 
     buildTypes {
