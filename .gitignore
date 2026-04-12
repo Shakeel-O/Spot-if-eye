@@ -8,6 +8,8 @@
 .externalNativeBuild
 .cxx
 local.properties
-app/libs/*.aar
+# Vendored AARs are committed so CI and fresh clones can build.
+# (Spotify App Remote SDK is not on Maven Central.)
+# app/libs/*.aar
 app/build/
 /app/build/

@@ -6,3 +6,7 @@ gradlew text eol=lf
 # Windows-only scripts stay CRLF
 *.bat text eol=crlf
 *.cmd text eol=crlf
+
+# Vendored Android archives are binary (zip)
+*.aar binary
+*.jar binary
